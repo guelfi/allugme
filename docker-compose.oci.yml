@@ -1,0 +1,121 @@
+name: allugme
+
+# OCI — stack SEM build local.
+# Imagens fixadas por digest via release.env (IMAGE_FRONTEND / IMAGE_API).
+# allugme-postgres e allugme-redis permanecem como referencia (deploy exclui via --no-deps);
+# banco e cache NAO sao recriados nem tocados pelo fluxo novo.
+
+services:
+  allugme-frontend:
+    image: ${IMAGE_FRONTEND:?digest obrigatorio}
+    container_name: allugme-frontend
+    depends_on:
+      allugme-api:
+        condition: service_healthy
+    expose:
+      - "80"
+    networks:
+      - allugme-net
+      - www_projetos-net
+    environment:
+      - NODE_ENV=production
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  allugme-postgres:
+    image: postgres:16-alpine
+    container_name: allugme-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-allugme}
+      POSTGRES_USER: ${POSTGRES_USER:-allugme}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+    volumes:
+      - allugme_pg:/var/lib/postgresql/data
+    networks:
+      - allugme-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U allugme -d allugme"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  allugme-redis:
+    image: redis:7-alpine
+    container_name: allugme-redis
+    networks:
+      - allugme-net
+    restart: unless-stopped
+
+  allugme-api:
+    image: ${IMAGE_API:?digest obrigatorio}
+    container_name: allugme-api
+    depends_on:
+      allugme-postgres:
+        condition: service_healthy
+      allugme-redis:
+        condition: service_started
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__Redis: allugme-redis:6379
+      Jwt__SigningKey: ${Jwt__SigningKey:?Jwt__SigningKey obrigatorio no .env}
+      Seed__Enabled: ${Seed__Enabled:-true}
+      Seed__DemoData: ${Seed__DemoData:-true}
+      Seed__DemoPassword: ${Seed__DemoPassword:-}
+      Seed__SuperAdmin__Email: ${Seed__SuperAdmin__Email:-admin@allugme.com.br}
+      Seed__SuperAdmin__Password: ${Seed__SuperAdmin__Password:-}
+      Swagger__Enabled: ${Swagger__Enabled:-true}
+      Evolution__Enabled: ${Evolution__Enabled:-false}
+      Themes__RootPath: /app/themes/official
+      Themes__CustomRootPath: /app/themes/custom
+      PublicBasePath: ""
+      Cors__Origins__0: https://allugme.com.br
+      Cors__Origins__1: https://www.allugme.com.br
+      Cors__Origins__2: ${Cors__Origins__2:-}
+      Cors__Origins__3: ${Cors__Origins__3:-}
+      Cors__Origins__4: https://batuara.org.br
+      Cors__Origins__5: https://www.batuara.org.br
+      Cors__Origins__6: ${Cors__Origins__6:-}
+      Pix__Key: ${Pix__Key:-}
+      Pix__MerchantName: ${Pix__MerchantName:-}
+      Pix__MerchantCity: ${Pix__MerchantCity:-SAO PAULO}
+      Smtp__Host: ${Smtp__Host:-}
+      Smtp__Port: ${Smtp__Port:-587}
+      Smtp__User: ${Smtp__User:-}
+      Smtp__Password: ${Smtp__Password:-}
+      Smtp__UseSsl: ${Smtp__UseSsl:-true}
+      Smtp__FromAddress: ${Smtp__FromAddress:-contato@allugme.com.br}
+      Smtp__FromName: ${Smtp__FromName:-Allugme}
+      App__DashboardBaseUrl: ${App__DashboardBaseUrl:-https://app.allugme.online}
+      Storage__EmailTemplatesPath: /app/storage/email-templates
+    volumes:
+      - ./storage/media:/app/storage/media
+      - ./storage/email-templates:/app/storage/email-templates
+      - ./themes/official:/app/themes/official:ro
+      - ./themes/custom:/app/themes/custom
+    expose:
+      - "8080"
+    networks:
+      - allugme-net
+      - www_projetos-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  allugme_pg:
+
+networks:
+  allugme-net:
+    driver: bridge
+  www_projetos-net:
+    external: true

@@ -16,7 +16,7 @@ Quando a solicitação estiver **implementada e atualizada no ambiente local** (
 
 > Implementação e update local concluídos.  
 > Deseja que eu sincronize agora com o remoto: commit → push direto em `main` → acompanhar CI/CD na OCI?  
-> Ou prefere validar primeiro no local (painel `http://192.168.15.119/allugme`, vitrine `http://192.168.15.119/{slug}/`) antes de liberar?
+> Ou prefere validar primeiro no local (painel `http://<LAN_HOST>/allugme`, vitrine `http://<LAN_HOST>/{slug}/`) antes de liberar?
 
 **Não** use hooks `stop` com `followup_message` para repetir esta pergunta — isso gera loop enquanto o working tree estiver dirty.
 
