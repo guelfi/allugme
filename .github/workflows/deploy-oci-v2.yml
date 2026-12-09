@@ -1,6 +1,10 @@
 name: Deploy OCI v2 (GHCR + ARM64 + Trivy)
 
 on:
+  workflow_run:
+    workflows: ["CI - Build & Validate"]
+    types: [completed]
+    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -26,13 +30,17 @@ permissions:
 
 jobs:
   deploy:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push')
     uses: guelfi/oci-workflows/.github/workflows/deploy-compose.yml@b333bb1c677322dfd4e28f28015090d03c873794 # v1
     with:
       project_name: allugme
       platform: linux/arm64
       require_confirmation: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run == false && inputs.rollback_only == false }}
       confirmation_value: ${{ inputs.confirmation_value || '' }}
-      dry_run: ${{ github.event_name == 'pull_request' || inputs.dry_run }}
+      dry_run: ${{ github.event_name == 'pull_request' || (inputs.dry_run || false) }}
       rollback_only: ${{ github.event_name == 'workflow_dispatch' && inputs.rollback_only || false }}
       trivy_severity: 'HIGH,CRITICAL'
       trivy_ignore_unfixed: false
