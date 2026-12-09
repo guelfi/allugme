@@ -62,6 +62,7 @@ services:
         condition: service_started
     environment:
       ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__PostgreSQL: Host=allugme-postgres;Port=5432;Database=${POSTGRES_DB:-allugme};Username=${POSTGRES_USER:-allugme};Password=${POSTGRES_PASSWORD:-allugme_oci_change_me}
       ConnectionStrings__Redis: allugme-redis:6379
       Jwt__SigningKey: ${Jwt__SigningKey:?Jwt__SigningKey obrigatorio no .env}
       Seed__Enabled: ${Seed__Enabled:-true}
