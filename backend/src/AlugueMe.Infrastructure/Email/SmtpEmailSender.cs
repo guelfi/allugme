@@ -18,7 +18,8 @@ public class SmtpEmailSender(IOptions<EmailOptions> options, ILogger<SmtpEmailSe
         string subject,
         string htmlBody,
         IReadOnlyList<EmailAttachment>? inlineAttachments = null,
-        CancellationToken ct = default)
+        CancellationToken ct = default,
+        string? replyTo = null)
     {
         var config = options.Value;
         if (string.IsNullOrWhiteSpace(config.Host))
@@ -37,6 +38,8 @@ public class SmtpEmailSender(IOptions<EmailOptions> options, ILogger<SmtpEmailSe
                 IsBodyHtml = true
             };
             message.To.Add(to);
+            if (!string.IsNullOrWhiteSpace(replyTo))
+                message.ReplyToList.Add(new MailAddress(replyTo));
 
             if (inlineAttachments is not null)
             {

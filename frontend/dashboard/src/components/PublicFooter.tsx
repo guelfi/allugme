@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { contactEmail, contactMailto, contactWhatsAppUrl } from '../contact'
+import { contactEmail, contactWhatsAppUrl } from '../contact'
 import { openCookiePreferences } from '../utils/cookieConsent'
 
 const productMessages = [
@@ -126,7 +126,7 @@ export function PublicFooter() {
             <WhatsAppIcon />
             <span>Falem conosco</span>
           </a>
-          <a href={contactMailto}>{contactEmail}</a>
+          <Link to="/contato">{contactEmail}</Link>
         </nav>
       </div>
     </footer>

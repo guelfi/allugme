@@ -104,6 +104,15 @@ button, input, select, textarea {
   font: inherit;
 }
 
+/* Honeypot anti-bot do formulário de contato — invisível para humanos, visível no DOM para bots. */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
 textarea {
   padding: 0.55rem 0.65rem;
   border: 1px solid var(--border);

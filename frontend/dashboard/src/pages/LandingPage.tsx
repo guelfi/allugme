@@ -4,7 +4,6 @@ import { BrandMark } from '../components/BrandMark'
 import { WhatsAppIcon } from '../components/PublicFooter'
 import {
   contactEmail,
-  contactMailto,
   contactWhatsAppDisplay,
   contactWhatsAppUrl,
 } from '../contact'
@@ -602,7 +601,7 @@ export function LandingPage() {
               <article>
                 <h3>Controlador</h3>
                 <p>
-                  Allugme — contato: <a href={contactMailto}>{contactEmail}</a> · WhatsApp{' '}
+                  Allugme — contato: <Link to="/contato">{contactEmail}</Link> · WhatsApp{' '}
                   <a href={contactWhatsAppUrl} target="_blank" rel="noopener noreferrer">
                     {contactWhatsAppDisplay}
                   </a>

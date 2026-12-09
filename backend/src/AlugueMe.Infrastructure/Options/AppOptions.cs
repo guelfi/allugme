@@ -54,6 +54,8 @@ public class AppPublicOptions
     public const string SectionName = "App";
     /// <summary>Base canônica do painel, sem barra final — ex.: https://app.allugme.online</summary>
     public string DashboardBaseUrl { get; set; } = "https://app.allugme.online";
+    /// <summary>Caixa que recebe as mensagens do formulário público de contato.</summary>
+    public string ContactInbox { get; set; } = "contato@allugme.com.br";
 }
 
 public class RedisOptions

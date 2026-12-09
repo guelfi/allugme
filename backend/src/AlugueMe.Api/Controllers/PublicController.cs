@@ -1,5 +1,8 @@
+using System.Net;
+using System.Net.Mail;
 using AlugueMe.Api.Auth;
 using AlugueMe.Application.Common;
+using AlugueMe.Application.Dtos.Contact;
 using AlugueMe.Application.Dtos.Payments;
 using AlugueMe.Application.Dtos.Properties;
 using AlugueMe.Application.Dtos.Visits;
@@ -30,6 +33,9 @@ public class PublicController(
     IWhatsAppQueue whatsAppQueue,
     IOptions<PixOptions> pixOptions,
     IQrCodeGenerator qrCodeGenerator,
+    IWebhookIdempotencyStore idempotency,
+    IEmailSender emailSender,
+    IOptions<AppPublicOptions> appOptions,
     Infrastructure.Email.TransactionalEmailService emails) : ControllerBase
 {
     [HttpPost("pix/quote")]
@@ -235,6 +241,57 @@ public class PublicController(
         await db.Entry(visit).Reference(v => v.Property).LoadAsync(ct);
         await db.Entry(visit).Reference(v => v.Broker).LoadAsync(ct);
         return Created($"/api/v1/visits/{visit.Id}", DtoMappers.ToDto(visit));
+    }
+
+    /// <summary>
+    /// Formulário público de contato: envia a mensagem para a caixa de contato sem gravar nada no banco.
+    /// Anti-bot: honeypot + 1 envio/minuto por IP (Redis).
+    /// </summary>
+    [HttpPost("contact")]
+    public async Task<IActionResult> Contact([FromBody] ContactMessageRequest request, CancellationToken ct)
+    {
+        if (!string.IsNullOrWhiteSpace(request.Website))
+            return Ok(new { message = "Mensagem enviada com sucesso." }); // honeypot — finge sucesso
+
+        var name = (request.Name ?? string.Empty).Trim();
+        var email = (request.Email ?? string.Empty).Trim();
+        var subject = (request.Subject ?? string.Empty).Trim();
+        var message = (request.Message ?? string.Empty).Trim();
+
+        if (name.Length is < 2 or > 120)
+            return BadRequest(new { message = "Informe seu nome (2 a 120 caracteres)." });
+        if (!MailAddress.TryCreate(email, out _))
+            return BadRequest(new { message = "Informe um e-mail válido para retorno." });
+        if (subject.Length is < 2 or > 150)
+            return BadRequest(new { message = "Informe um título (2 a 150 caracteres)." });
+        if (message.Length is < 10 or > 4000)
+            return BadRequest(new { message = "Escreva uma mensagem de 10 a 4000 caracteres." });
+
+        var ip = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        if (!await idempotency.TryMarkProcessedAsync($"contact:{ip}", TimeSpan.FromSeconds(60), ct))
+            return StatusCode(StatusCodes.Status429TooManyRequests,
+                new { message = "Aguarde um minuto antes de enviar outra mensagem." });
+
+        var safeName = WebUtility.HtmlEncode(name);
+        var safeSubject = WebUtility.HtmlEncode(subject.Replace('\r', ' ').Replace('\n', ' '));
+        var html = $"""
+            <div style="font-family:Arial;max-width:560px;margin:auto">
+              <h2 style="color:#0f766e">Contato pelo site — {safeSubject}</h2>
+              <p><strong>Nome:</strong> {safeName}<br/>
+                 <strong>E-mail:</strong> {WebUtility.HtmlEncode(email)}</p>
+              <p style="white-space:pre-wrap">{WebUtility.HtmlEncode(message)}</p>
+              <hr/><p style="color:#64748b;font-size:12px">Enviado pelo formulário de contato do site (IP {WebUtility.HtmlEncode(ip)}).</p>
+            </div>
+            """;
+
+        await emailSender.SendAsync(
+            appOptions.Value.ContactInbox,
+            $"[Site] {subject.Replace('\r', ' ').Replace('\n', ' ')} — {name}",
+            html,
+            ct: ct,
+            replyTo: email);
+
+        return Ok(new { message = "Mensagem enviada com sucesso." });
     }
 
     private async Task<PublicPropertyDto> ToPublicDtoAsync(Property p, CancellationToken ct)

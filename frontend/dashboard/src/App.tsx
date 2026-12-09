@@ -12,6 +12,7 @@ import { VerifyEmailPage } from './pages/VerifyEmailPage'
 import { RegisterPage } from './pages/RegisterPage'
 import { AcceptInvitePage } from './pages/AcceptInvitePage'
 import { PrivacyPage } from './pages/PrivacyPage'
+import { ContactPage } from './pages/ContactPage'
 import { ClientRegisterPage } from './pages/ClientRegisterPage'
 import { ExplorarPage } from './pages/ExplorarPage'
 import { ClientShell } from './pages/ClientShell'
@@ -92,6 +93,7 @@ export default function App() {
             <Route path="/verify-email" element={<VerifyEmailPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/contato" element={<ContactPage />} />
             <Route path="/accept-invite" element={<AcceptInvitePage />} />
             <Route path="/portal/register" element={<ClientRegisterPage />} />
             <Route path="/explorar" element={<ExplorarPage />} />

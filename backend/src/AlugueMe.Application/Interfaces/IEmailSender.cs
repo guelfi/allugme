@@ -13,5 +13,6 @@ public interface IEmailSender
         string subject,
         string htmlBody,
         IReadOnlyList<EmailAttachment>? inlineAttachments = null,
-        CancellationToken ct = default);
+        CancellationToken ct = default,
+        string? replyTo = null);
 }
