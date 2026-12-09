@@ -7,10 +7,6 @@ on:
         description: 'Digite YES para confirmar o deploy na OCI'
         required: true
         default: ''
-  workflow_run:
-    workflows: ["CI - Build & Validate"]
-    types:
-      - completed
 
 concurrency:
   group: deploy-oci-allugme
@@ -19,14 +15,7 @@ concurrency:
 jobs:
   validate:
     name: Validate deploy inputs
-    if: >-
-      ${{
-        github.event_name == 'workflow_dispatch' ||
-        (github.event_name == 'workflow_run' &&
-          github.event.workflow_run.conclusion == 'success' &&
-          github.event.workflow_run.event == 'push' &&
-          github.event.workflow_run.head_branch == 'main')
-      }}
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - name: Validate branch and confirmation
