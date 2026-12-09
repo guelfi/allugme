@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { contactEmail, contactMailto, contactWhatsAppUrl } from '../contact'
+import { openCookiePreferences } from '../utils/cookieConsent'
 
 const productMessages = [
   'Seus imóveis, clientes e visitas em um só lugar.',
@@ -118,7 +119,9 @@ export function PublicFooter() {
         <nav className="public-footer-links" aria-label="Links do rodapé">
           <Link to="/login">Entrar no painel</Link>
           <Link to="/privacy">Privacidade</Link>
-          <Link to="/#privacidade">Cookies</Link>
+          <button type="button" onClick={openCookiePreferences}>
+            Cookies
+          </button>
           <a href={contactWhatsAppUrl} target="_blank" rel="noopener noreferrer">
             <WhatsAppIcon />
             <span>Falem conosco</span>
