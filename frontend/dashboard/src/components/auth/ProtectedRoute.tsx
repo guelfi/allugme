@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
+import { PendingPaymentPage } from '../../pages/PendingPaymentPage'
 import { BrokerAvatarGate } from './BrokerAvatarGate'
 
 function isClientUser(user: { role: string; isClient?: boolean } | null): boolean {
@@ -23,6 +24,10 @@ export function ProtectedRoute() {
 
   if (isClientUser(user)) {
     return <Navigate to="/portal" replace />
+  }
+
+  if (user.tenantStatus === 'pending_payment') {
+    return <PendingPaymentPage />
   }
 
   return (

@@ -6,7 +6,7 @@ SaaS multi-tenant de vitrine imobiliária + agenda de visitas + WhatsApp (Evolut
 
 | Ambiente | Painel | API | Swagger | Vitrine |
 |----------|--------|-----|---------|---------|
-| **Local** (nginx-local) | http://192.168.15.119/allugme | http://192.168.15.119/allugme/api/v1 | http://192.168.15.119/allugme/swagger/index.html | http://192.168.15.119/{slug} |
+| **Local** (nginx-local) | http://192.168.15.14/allugme | http://192.168.15.14/allugme/api/v1 | http://192.168.15.14/allugme/swagger/index.html | http://192.168.15.14/{slug} |
 | **OCI** | http://129.153.86.168/allugme | http://129.153.86.168/allugme/api/v1 | http://129.153.86.168/allugme/swagger/index.html | http://129.153.86.168/{slug} |
 | **Produção** | https://app.allugme.online | https://api.allugme.online/api/v1 | https://api.allugme.online/swagger/index.html | https://{slug}.allugme.online |
 
@@ -56,7 +56,7 @@ VITE_BASE_PATH=/ VITE_API_BASE_URL=https://api.allugme.online/api/v1 npm run bui
 # ou: docker compose -f docker-compose.local.yml up -d --build
 ```
 
-Acesso via nginx-local: http://192.168.15.119/allugme
+Acesso via nginx-local: http://192.168.15.14/allugme
 
 ## Stack Docker OCI
 

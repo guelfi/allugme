@@ -14,6 +14,17 @@ public static class PlanCatalog
             : (isYearly ? 900m : 99m);
     }
 
+    /// <summary>Valor do ciclo incluindo assentos extras contratados (só imobiliária; independente ignora).</summary>
+    public static decimal GetAmount(string accountType, string plan, int extraBrokerSlots)
+    {
+        var amount = GetAmount(accountType, plan);
+        if (IsIndependent(accountType) || extraBrokerSlots <= 0)
+            return amount;
+
+        var isYearly = plan.Trim().ToLowerInvariant() == "yearly";
+        return amount + extraBrokerSlots * (isYearly ? 190m : 39m);
+    }
+
     public static string GetLabel(string accountType, string plan)
     {
         var isIndependent = IsIndependent(accountType);

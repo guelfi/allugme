@@ -268,13 +268,8 @@ public class AuthController(
                 await db.SaveChangesAsync(ct);
             }
 
-            if (tenant?.Status == TenantStatus.PendingPayment)
-                return StatusCode(StatusCodes.Status402PaymentRequired, new
-                {
-                    message = tenant.TrialEndsAt.HasValue
-                        ? "Seu período de teste gratuito de 7 dias terminou. Realize o pagamento via Pix para continuar usando o Allugme."
-                        : "Conta aguardando confirmação de pagamento Pix pelo administrador."
-                });
+            // PendingPayment não bloqueia o login: o usuário entra e é direcionado
+            // à tela de pagamento (middleware restringe o acesso ao restante da API).
             if (tenant?.Status == TenantStatus.Suspended)
                 return StatusCode(StatusCodes.Status403Forbidden, new
                 {

@@ -37,7 +37,7 @@ public class EvolutionWebhookController(
         var messageId = payload.Data?.Key?.Id;
         if (!string.IsNullOrEmpty(messageId))
         {
-            if (!await idempotency.TryMarkProcessedAsync(messageId, TimeSpan.FromHours(24), ct))
+            if (!await idempotency.TryMarkProcessedAsync($"evo:{messageId}", TimeSpan.FromHours(24), ct))
                 return Ok(new { message = "duplicate" });
         }
 

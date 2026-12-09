@@ -60,7 +60,7 @@ public class WebhookIdempotencyStore(IConnectionMultiplexer redis, IOptions<Redi
 
     public async Task<bool> TryMarkProcessedAsync(string messageId, TimeSpan ttl, CancellationToken cancellationToken = default)
     {
-        var key = $"{_prefix}idem:evo:{messageId}";
+        var key = $"{_prefix}idem:{messageId}";
         return await _db.StringSetAsync(key, "1", ttl, When.NotExists);
     }
 }

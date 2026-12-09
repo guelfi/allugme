@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.Configure<StorageOptions>(configuration.GetSection(StorageOptions.SectionName));
         services.Configure<RedisOptions>(configuration.GetSection(RedisOptions.SectionName));
         services.Configure<PixOptions>(configuration.GetSection(PixOptions.SectionName));
+        services.Configure<MercadoPagoOptions>(configuration.GetSection(MercadoPagoOptions.SectionName));
         services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
         services.Configure<AppPublicOptions>(configuration.GetSection(AppPublicOptions.SectionName));
 
@@ -66,6 +67,17 @@ public static class DependencyInjection
         services.AddSingleton<ICustomThemePackage, CustomThemePackage>();
         services.AddScoped<IThemeResolver, ThemeResolver>();
         services.AddScoped<IVitrineComposer, VitrineComposer>();
+        var mercadoPagoEnabled = configuration.GetValue<bool>("MercadoPago:Enabled");
+        if (mercadoPagoEnabled)
+        {
+            services.AddHttpClient<IMercadoPagoClient, MercadoPagoClient>();
+        }
+        else
+        {
+            services.AddSingleton<IMercadoPagoClient, FakeMercadoPagoClient>();
+        }
+        services.AddScoped<BillingService>();
+
         services.AddSingleton<IQrCodeGenerator, QrCodeImageGenerator>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IEmailTemplateRenderer, EmailTemplateRenderer>();

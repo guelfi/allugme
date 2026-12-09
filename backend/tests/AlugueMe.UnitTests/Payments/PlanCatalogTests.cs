@@ -23,6 +23,17 @@ public class PlanCatalogTests
         Assert.Equal((decimal)expected, PlanCatalog.GetAmount(accountType, plan));
     }
 
+    [Theory]
+    [InlineData("agency", "monthly", 0, 99)]
+    [InlineData("agency", "monthly", 2, 177)]
+    [InlineData("agency", "yearly", 3, 1470)]
+    [InlineData("independent", "monthly", 5, 49)]
+    [InlineData("agency", "monthly", -1, 99)]
+    public void GetAmount_with_extra_slots_sums_broker_fee(string accountType, string plan, int extraSlots, int expected)
+    {
+        Assert.Equal((decimal)expected, PlanCatalog.GetAmount(accountType, plan, extraSlots));
+    }
+
     [Fact]
     public void GetLabel_matches_selected_account_type_and_period()
     {

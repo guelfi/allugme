@@ -20,6 +20,8 @@ public class Tenant
     public string? PixReferenceCode { get; set; }
     /// <summary>Data em que o período de degustação gratuita (7 dias) termina, se aplicável.</summary>
     public DateTime? TrialEndsAt { get; set; }
+    /// <summary>Fim do período de assinatura já pago (renovações somam a partir desta data).</summary>
+    public DateTime? CurrentPeriodEndsAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public int MaxBrokerSlots =>
@@ -30,5 +32,6 @@ public class Tenant
     public ICollection<TenantMembership> Memberships { get; set; } = [];
     public ICollection<Property> Properties { get; set; } = [];
     public TenantSettings? Settings { get; set; }
+    public Subscription? Subscription { get; set; }
     public ICollection<Visit> Visits { get; set; } = [];
 }

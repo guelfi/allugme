@@ -162,6 +162,37 @@ app.Use(async (context, next) =>
             }, context.RequestAborted);
             return;
         }
+
+        var tenantStatus = await db.Tenants
+            .Where(t => t.Id == tenantId)
+            .Select(t => (TenantStatus?)t.Status)
+            .FirstOrDefaultAsync(context.RequestAborted);
+
+        if (tenantStatus == TenantStatus.Suspended)
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = "Conta suspensa. Fale com o suporte Allugme."
+            }, context.RequestAborted);
+            return;
+        }
+
+        if (tenantStatus == TenantStatus.PendingPayment)
+        {
+            var path = context.Request.Path.Value ?? string.Empty;
+            var billingAllowed = path.StartsWith("/api/v1/billing", StringComparison.OrdinalIgnoreCase)
+                || path.Equals("/api/v1/me", StringComparison.OrdinalIgnoreCase);
+            if (!billingAllowed)
+            {
+                context.Response.StatusCode = StatusCodes.Status402PaymentRequired;
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    message = "Assinatura pendente. Regularize o pagamento via Pix para continuar usando o Allugme."
+                }, context.RequestAborted);
+                return;
+            }
+        }
     }
 
     await next();

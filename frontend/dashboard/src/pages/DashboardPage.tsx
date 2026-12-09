@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getAdminStats, type AdminStats } from '../api/admin'
-import type { PixQuote } from '../api/auth'
+import { createBillingPix, getBillingStatus, type BillingPix } from '../api/billing'
 import { fetchTeam } from '../api/brokers'
 import { listClients } from '../api/clients'
 import { listProperties } from '../api/properties'
-import { getMyPix } from '../api/tenants'
 import { listVisits } from '../api/visits'
 import { Modal } from '../components/Modal'
 import { useAuth } from '../contexts/AuthContext'
@@ -33,16 +32,17 @@ type TenantCounts = {
 }
 
 export function DashboardPage() {
-  const { user } = useAuth()
+  const { user, refreshUser } = useAuth()
   const saas = isSaasReadOnly(user)
   const broker = isBroker(user)
   const manageTeam = canManageTeam(user)
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [counts, setCounts] = useState<TenantCounts | null>(null)
   const [showPixModal, setShowPixModal] = useState(false)
-  const [pixQuote, setPixQuote] = useState<PixQuote | null>(null)
+  const [pixCharge, setPixCharge] = useState<BillingPix | null>(null)
   const [pixLoading, setPixLoading] = useState(false)
   const [pixError, setPixError] = useState<string | null>(null)
+  const [pixPaid, setPixPaid] = useState(false)
   const [copied, setCopied] = useState(false)
 
   useEffect(() => {
@@ -92,14 +92,31 @@ export function DashboardPage() {
     ? Math.max(0, Math.ceil((new Date(user!.trialEndsAt!).getTime() - Date.now()) / 86_400_000))
     : 0
 
+  useEffect(() => {
+    if (!showPixModal || pixPaid) return
+    const timer = setInterval(async () => {
+      try {
+        const billing = await getBillingStatus()
+        if (billing.tenantStatus === 'active') {
+          setPixPaid(true)
+          await refreshUser()
+        }
+      } catch {
+        /* polling best-effort */
+      }
+    }, 8_000)
+    return () => clearInterval(timer)
+  }, [showPixModal, pixPaid, refreshUser])
+
   async function openPixModal() {
     setShowPixModal(true)
     setCopied(false)
-    if (pixQuote) return
+    setPixPaid(false)
+    if (pixCharge) return
     setPixLoading(true)
     setPixError(null)
     try {
-      setPixQuote(await getMyPix())
+      setPixCharge(await createBillingPix())
     } catch (err) {
       setPixError(err instanceof Error ? err.message : 'Não foi possível carregar o Pix.')
     } finally {
@@ -108,9 +125,9 @@ export function DashboardPage() {
   }
 
   async function handleCopyPix() {
-    if (!pixQuote) return
+    if (!pixCharge?.qrCode) return
     try {
-      await navigator.clipboard.writeText(pixQuote.copyPaste)
+      await navigator.clipboard.writeText(pixCharge.qrCode)
       setCopied(true)
       setTimeout(() => setCopied(false), 2500)
     } catch {
@@ -249,26 +266,41 @@ export function DashboardPage() {
 
       {showPixModal && (
         <Modal title="Pagamento via Pix" onClose={() => setShowPixModal(false)}>
-          {pixLoading && <p className="muted">Calculando Pix…</p>}
+          {pixLoading && <p className="muted">Gerando Pix…</p>}
           {pixError && <div className="alert alert-error">{pixError}</div>}
-          {pixQuote && (
+          {pixPaid && (
+            <div className="alert" style={{ background: '#ecfdf5', color: '#065f46' }}>
+              Pagamento confirmado! Sua assinatura está ativa.
+            </div>
+          )}
+          {pixCharge?.qrCode && !pixPaid && (
             <div className="register-pix">
-              <img
-                src={`data:image/png;base64,${pixQuote.qrCodePngBase64}`}
-                alt="QR Code Pix para pagamento"
-                width={190}
-                height={190}
-              />
+              {pixCharge.qrCodeBase64 && (
+                <img
+                  src={`data:image/png;base64,${pixCharge.qrCodeBase64}`}
+                  alt="QR Code Pix para pagamento"
+                  width={190}
+                  height={190}
+                />
+              )}
               <p className="register-pix-amount">
-                R$&nbsp;{pixQuote.amount.toFixed(2).replace('.', ',')}
+                R$&nbsp;{pixCharge.amount.toFixed(2).replace('.', ',')}
               </p>
+              <p className="muted">{pixCharge.planLabel}</p>
               <div className="register-pix-copy">
-                <input readOnly value={pixQuote.copyPaste} onFocus={(e) => e.target.select()} />
+                <input readOnly value={pixCharge.qrCode} onFocus={(e) => e.target.select()} />
                 <button type="button" className="btn btn-ghost" onClick={() => void handleCopyPix()}>
                   {copied ? 'Copiado!' : 'Copiar'}
                 </button>
               </div>
-              <p className="muted register-pix-ref">Referência: {pixQuote.txId}</p>
+              {pixCharge.expiresAt && (
+                <p className="muted register-pix-ref">
+                  Válido até {new Date(pixCharge.expiresAt).toLocaleString('pt-BR')}
+                </p>
+              )}
+              <p className="muted">
+                Quando o Pix for compensado, a assinatura é ativada automaticamente.
+              </p>
             </div>
           )}
         </Modal>
