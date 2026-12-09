@@ -24,6 +24,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<VisitFeedback> VisitFeedbacks => Set<VisitFeedback>();
     public DbSet<EmailVerificationToken> EmailVerificationTokens => Set<EmailVerificationToken>();
     public DbSet<CustomThemeSubmission> CustomThemeSubmissions => Set<CustomThemeSubmission>();
+    public DbSet<Subscription> Subscriptions => Set<Subscription>();
+    public DbSet<PaymentTransaction> PaymentTransactions => Set<PaymentTransaction>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -193,6 +195,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.Property(x => x.Comment).HasMaxLength(2000);
             e.HasOne(x => x.Visit).WithOne(v => v.Feedback).HasForeignKey<VisitFeedback>(x => x.VisitId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne(x => x.ClientUser).WithMany().HasForeignKey(x => x.ClientUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Subscription>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.TenantId).IsUnique();
+            e.Property(x => x.Plan).HasMaxLength(20);
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.HasOne(x => x.Tenant).WithOne(t => t.Subscription).HasForeignKey<Subscription>(x => x.TenantId);
+        });
+
+        modelBuilder.Entity<PaymentTransaction>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.ProviderPaymentId);
+            e.HasIndex(x => x.ExternalReference).IsUnique();
+            e.HasIndex(x => new { x.TenantId, x.CreatedAt });
+            e.Property(x => x.Provider).HasMaxLength(32);
+            e.Property(x => x.ProviderPaymentId).HasMaxLength(64);
+            e.Property(x => x.ExternalReference).HasMaxLength(64);
+            e.Property(x => x.Plan).HasMaxLength(20);
+            e.Property(x => x.Amount).HasPrecision(18, 2);
+            e.HasOne(x => x.Tenant).WithMany().HasForeignKey(x => x.TenantId);
+            e.HasOne(x => x.Subscription).WithMany(s => s.Payments).HasForeignKey(x => x.SubscriptionId).OnDelete(DeleteBehavior.SetNull);
         });
     }
 }

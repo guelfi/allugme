@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { OPEN_COOKIE_PREFERENCES_EVENT } from '../utils/cookieConsent'
 
 const STORAGE_KEY = 'allugme.cookieConsent'
 
@@ -24,6 +25,9 @@ export function CookieConsent() {
 
   useEffect(() => {
     setVisible(readConsent() === null)
+    const reopen = () => setVisible(true)
+    window.addEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen)
+    return () => window.removeEventListener(OPEN_COOKIE_PREFERENCES_EVENT, reopen)
   }, [])
 
   useEffect(() => {

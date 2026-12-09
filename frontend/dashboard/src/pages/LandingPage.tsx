@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CookieConsent } from '../components/CookieConsent'
 import { BrandMark } from '../components/BrandMark'
 import { WhatsAppIcon } from '../components/PublicFooter'
 import {
@@ -622,8 +621,9 @@ export function LandingPage() {
                 <h3>Cookies</h3>
                 <p>
                   Utilizamos cookies necessários ao funcionamento do site. Com o seu consentimento,
-                  podemos usar cookies para melhorar a experiência. Você pode aceitar ou recusar no
-                  banner exibido na primeira visita; a escolha fica salva neste navegador.
+                  podemos usar cookies para melhorar a experiência. Você pode aceitar, recusar ou
+                  alterar sua escolha a qualquer momento pelo item "Cookies" no rodapé do site; a
+                  escolha fica salva neste navegador.
                 </p>
               </article>
               <article>
@@ -638,8 +638,6 @@ export function LandingPage() {
           </div>
         </section>
       </main>
-
-      <CookieConsent />
 
       {preview && (
         <div

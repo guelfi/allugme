@@ -1517,13 +1517,24 @@ td.actions-cell > * + * {
   gap: 0.5rem 1rem;
 }
 
-.public-footer-links a {
+.public-footer-links a,
+.public-footer-links button {
   color: #d5e0ea;
   text-decoration: none;
 }
 
+.public-footer-links button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
 .public-footer-links a:hover,
-.public-footer-links a:focus-visible {
+.public-footer-links a:focus-visible,
+.public-footer-links button:hover,
+.public-footer-links button:focus-visible {
   color: #fff;
 }
 

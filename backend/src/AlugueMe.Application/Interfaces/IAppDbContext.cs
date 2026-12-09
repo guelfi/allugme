@@ -23,6 +23,8 @@ public interface IAppDbContext
     DbSet<VisitFeedback> VisitFeedbacks { get; }
     DbSet<EmailVerificationToken> EmailVerificationTokens { get; }
     DbSet<CustomThemeSubmission> CustomThemeSubmissions { get; }
+    DbSet<Subscription> Subscriptions { get; }
+    DbSet<PaymentTransaction> PaymentTransactions { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

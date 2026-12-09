@@ -71,6 +71,8 @@ public static class EnumMapper
 
     public static string? ToApi(ConfirmedVia? via) => via?.ToString().ToLowerInvariant();
 
+    public static string ToApi(PaymentTransactionStatus status) => status.ToString().ToLowerInvariant();
+
     public static string ToApi(MembershipStatus status) => status switch
     {
         MembershipStatus.Invited => "invited",

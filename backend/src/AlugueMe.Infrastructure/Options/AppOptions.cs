@@ -72,6 +72,22 @@ public class PixOptions
     public string MerchantCity { get; set; } = "SAO PAULO";
 }
 
+/// <summary>Mercado Pago — Pix dinâmico para cobrança de assinaturas. Enabled=false usa o cliente fake.</summary>
+public class MercadoPagoOptions
+{
+    public const string SectionName = "MercadoPago";
+    public bool Enabled { get; set; }
+    public string AccessToken { get; set; } = string.Empty;
+    public string BaseUrl { get; set; } = "https://api.mercadopago.com";
+    /// <summary>Segredo configurado no painel do Mercado Pago para validar x-signature do webhook.</summary>
+    public string WebhookSecret { get; set; } = string.Empty;
+    /// <summary>URL pública do webhook enviada como notification_url (vazio = não envia).</summary>
+    public string NotificationUrl { get; set; } = string.Empty;
+    public int PaymentExpirationMinutes { get; set; } = 30;
+    /// <summary>Somente modo fake: segundos até a cobrança simulada virar "approved".</summary>
+    public int FakeApproveAfterSeconds { get; set; } = 45;
+}
+
 /// <summary>Configuração SMTP para envio de e-mails transacionais (opcional; se Host vazio, envio é ignorado).</summary>
 public class EmailOptions
 {

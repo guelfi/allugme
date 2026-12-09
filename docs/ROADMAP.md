@@ -3,8 +3,8 @@
 Único documento de trabalho em `docs/`.  
 O que já está em `main` **não fica listado**. Ao publicar um item, **apague a linha** (e o bloco, se o lote acabar).
 
-**Atualizado:** 2026-09-23  
-Local: `http://192.168.15.119/allugme/` · vitrine `/loja/{slug}/`  
+**Atualizado:** 2026-12-08  
+Local: `http://192.168.15.14/allugme/` · vitrine `/loja/{slug}/`  
 Produção: `https://allugme.online/` · painel `https://app.allugme.online/` · `https://{slug}.allugme.online/`
 
 Fluxo: um lote → plano → local → `main` (CI/CD). Temas oficiais não misturam com P1/P2.
@@ -14,7 +14,6 @@ Fluxo: um lote → plano → local → `main` (CI/CD). Temas oficiais não mistu
 ## P1 — plataforma
 
 - Homologar Evolution / WhatsApp real (cliente existe; default ainda é fake).
-- Gateway Pix + webhook + ativação automática (hoje Pix estático + admin).
 - Cache Redis de busca/slots + invalidação.
 - Rate limit na API pública / webhook.
 - Evidência P95 da busca.
