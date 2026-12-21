@@ -18,7 +18,10 @@ RUN npm run build
 
 # Production stage
 FROM nginx:alpine
-RUN apk upgrade --no-cache
+# Mude APK_REFRESH para forçar novo apk upgrade quando o cache de build segurar pacotes vulneráveis
+ARG APK_REFRESH=2026-12-21
+RUN echo "apk refresh: ${APK_REFRESH}" \
+    && apk upgrade --no-cache
 
 COPY --from=builder /app/dist /usr/share/nginx/html
 COPY frontend/dashboard/nginx.conf /etc/nginx/conf.d/default.conf
